@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Wedding Card</title>
+<link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Dancing Script', cursive;
+    background: #fceff9;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  .card {
+    position: relative;
+    text-align: center;
+    padding: 20px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.8);
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.1);
+  }
+  #bgVideo {
+    display: none;
+    margin: 15px auto 0 auto;
+    width: 100%;
+    max-width: 350px;
+    border-radius: 15px;
+    box-shadow: 0 0 10px rgba(255,105,180,0.2);
+  }
+  .heart-frame {
+    position: relative;
+    border: 8px solid pink;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    padding: 20px;
+    animation: glow 2s infinite alternate;
+    margin-bottom: 20px;
+  }
+  @keyframes glow {
+    0% { box-shadow: 0 0 10px pink; }
+    100% { box-shadow: 0 0 30px hotpink; }
+  }
+  h1 {
+    font-family: 'Sacramento', cursive;
+    font-size: 2.5em;
+    margin: 0;
+    color: #d23669;
+  }
+  p {
+    font-size: 1.2em;
+    color: #444;
+    margin: 10px 0;
+  }
+  .btn {
+    background: linear-gradient(to right, #ff758c, #ff7eb3);
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 25px;
+    margin: 10px 5px;
+    font-size: 1em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+  }
+  #secretBox {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    z-index: 10;
+    width: 80%;
+    max-width: 300px;
+    text-align: center;
+    font-size: 1.2em;
+  }
+  #secretMessage {
+    filter: blur(5px);
+    transition: filter 0.5s;
+    color: #d23669;
+  }
+  #secretMessage.revealed {
+    filter: blur(0);
+  }
+  canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .buttons-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="petals"></canvas>
+
+<div class="card">
+  <div class="heart-frame">
+    <h1>Vijay ❤️ Samantha</h1>
+    <p>Two hearts, one soul. Forever and always.</p>
+  </div>
+  <div class="buttons-container">
+    <button class="btn" id="musicBtn">Play Music</button>
+    <button class="btn" id="videoBtn">Show Video</button>
+    <button class="btn" id="secretBtn">Secret Message</button>
+  </div>
+  <video id="bgVideo" src="Untitled video - Made with Clipchamp (1).mp4" controls playsinline></video>
+</div>
+
+<div id="secretBox">
+  <p id="secretMessage">I loved you yesterday, I love you today, and I will love you forever.</p>
+  <button class="btn" onclick="closeSecret()">Close</button>
+</div>
+
+<audio id="bgAudio" src="Untitled video - Made with Clipchamp (1).mp4" loop></audio>
+
+<script>
+  // Music Button
+  const musicBtn = document.getElementById('musicBtn');
+  const audio = document.getElementById('bgAudio');
+  let musicPlaying = false;
+
+  musicBtn.addEventListener('click', () => {
+    if (!musicPlaying) {
+      audio.play()
+        .then(() => {
+          musicBtn.textContent = 'Pause Music';
+          musicPlaying = true;
+        })
+        .catch(error => {
+          console.error('Audio playback failed:', error);
+          alert('Please interact with the page first to play audio');
+        });
+    } else {
+      audio.pause();
+      musicBtn.textContent = 'Play Music';
+      musicPlaying = false;
+    }
+  });
+
+  // Video Button
+  const videoBtn = document.getElementById('videoBtn');
+  const video = document.getElementById('bgVideo');
+  let videoShown = false;
+
+  videoBtn.addEventListener('click', async () => {
+    if (!videoShown) {
+      video.style.display = 'block';
+      videoBtn.textContent = 'Hide Video';
+      videoShown = true;
+      
+      try {
+        await video.play();
+      } catch (err) {
+        console.log('Auto-play was prevented:', err);
+        // Show controls if auto-play fails
+        video.controls = true;
+      }
+    } else {
+      video.pause();
+      video.style.display = 'none';
+      videoBtn.textContent = 'Show Video';
+      videoShown = false;
+      video.controls = false;
+    }
+  });
+
+  // Secret Message
+  document.getElementById('secretBtn').addEventListener('click', () => {
+    document.getElementById('secretBox').style.display = 'block';
+    setTimeout(() => {
+      document.getElementById('secretMessage').classList.add('revealed');
+    }, 500);
+  });
+
+  function closeSecret() {
+    document.getElementById('secretBox').style.display = 'none';
+    document.getElementById('secretMessage').classList.remove('revealed');
+  }
+
+  // Falling Petals
+  const canvas = document.getElementById('petals');
+  const ctx = canvas.getContext('2d');
+  let petals = [];
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  class Petal {
+    constructor() {
+      this.reset();
+      this.y = Math.random() * canvas.height;
+    }
+    
+    reset() {
+      this.x = Math.random() * canvas.width;
+      this.y = -20;
+      this.speedY = 1 + Math.random() * 2;
+      this.speedX = Math.random() * 2 - 1;
+      this.size = 10 + Math.random() * 15;
+      this.rotation = Math.random() * Math.PI * 2;
+      this.rotationSpeed = (Math.random() - 0.5) * 0.1;
+      this.opacity = 0.7 + Math.random() * 0.3;
+    }
+    
+    update() {
+      this.y += this.speedY;
+      this.x += this.speedX;
+      this.rotation += this.rotationSpeed;
+      
+      if (this.y > canvas.height + this.size) {
+        this.reset();
+      }
+    }
+    
+    draw() {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.rotation);
+      ctx.globalAlpha = this.opacity;
+      
+      // Draw petal shape (more flower-like)
+      ctx.fillStyle = `hsl(${320 + Math.random() * 20}, 70%, 80%)`;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, this.size * 0.8, this.size * 0.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      
+      ctx.restore();
+    }
+  }
+
+  function createPetals() {
+    for (let i = 0; i < 75; i++) {
+      petals.push(new Petal());
+    }
+  }
+
+  function animatePetals() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    petals.forEach(petal => {
+      petal.update();
+      petal.draw();
+    });
+    requestAnimationFrame(animatePetals);
+  }
+
+  createPetals();
+  animatePetals();
+
+  // Touch support for mobile devices
+  document.addEventListener('touchstart', function() {
+    // This empty touch handler helps with mobile interaction detection
+  }, { once: true });
+</script>
+</body>
+</html>
